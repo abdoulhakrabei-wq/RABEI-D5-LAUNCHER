@@ -1,0 +1,36 @@
+name: RABEI D5 Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'RABEI_D5_ANDROID_Premium_0.4.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip -q RABEI_D5_ANDROID_Premium_0.4.zip -d .
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+          arguments: -p RABEI_D5_ANDROID assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RABEI-D5-Premium-0.4-APK
+          path: RABEI_D5_ANDROID/app/build/outputs/apk/debug/*.apk
